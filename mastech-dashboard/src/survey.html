@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Satisfaction Survey | Mastech Digital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        .ambient {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .ambient::before {
+            content: '';
+            position: absolute;
+            top: -150px; right: -150px;
+            width: 400px; height: 400px;
+            background: rgba(34, 211, 238, 0.15);
+            border-radius: 50%;
+            filter: blur(100px);
+        }
+        .ambient::after {
+            content: '';
+            position: absolute;
+            bottom: -150px; left: -150px;
+            width: 400px; height: 400px;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: 50%;
+            filter: blur(100px);
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 0;
+            margin-bottom: 40px;
+        }
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .logo {
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 10px 40px rgba(34, 211, 238, 0.3);
+        }
+        .brand h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .brand p {
+            color: #93c5fd;
+            font-size: 14px;
+            margin-top: 2px;
+        }
+        .info-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .info-item label {
+            color: #93c5fd;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .info-item span {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .question-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            border-color: rgba(34, 211, 238, 0.3);
+            transform: translateY(-2px);
+        }
+        .question-header {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .question-number {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .question-content { flex: 1; }
+        .question-text {
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .star-rating {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+        .star-rating input { display: none; }
+        .star-rating label {
+            cursor: pointer;
+            font-size: 32px;
+            color: #475569;
+            transition: all 0.2s ease;
+        }
+        .star-rating label:hover,
+        .star-rating input:checked ~ label {
+            color: #fbbf24;
+            transform: scale(1.1);
+        }
+        .rating-value {
+            margin-left: 16px;
+            color: #93c5fd;
+            font-size: 14px;
+        }
+        .text-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            padding: 16px;
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+        }
+        .text-input:focus {
+            outline: none;
+            border-color: #22d3ee;
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+        }
+        .text-input::placeholder {
+            color: rgba(147, 197, 253, 0.4);
+        }
+        .question-type {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .type-rating {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fcd34d;
+        }
+        .type-text {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+        }
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+            border: none;
+            border-radius: 14px;
+            padding: 18px 32px;
+            color: white;
+            font-family: inherit;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(34, 211, 238, 0.3);
+            margin-top: 20px;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 50px rgba(34, 211, 238, 0.4);
+        }
+        .submit-btn svg { width: 20px; height: 20px; }
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(147, 197, 253, 0.5);
+            font-size: 14px;
+        }
+        .success-screen {
+            display: none;
+            min-height: 80vh;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+        }
+        .success-screen.active { display: flex; }
+        .survey-form.hidden { display: none; }
+        .success-icon {
+            width: 120px; height: 120px;
+            background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 32px;
+            box-shadow: 0 20px 60px rgba(16, 185, 129, 0.4);
+        }
+        .success-icon svg { width: 56px; height: 56px; color: white; }
+        .success-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .success-message {
+            color: #93c5fd;
+            font-size: 18px;
+            max-width: 400px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        .loading { display: none; align-items: center; gap: 12px; }
+        .loading.active { display: flex; }
+        .spinner {
+            width: 24px; height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 640px) {
+            .header-content { flex-direction: column; text-align: center; }
+            .info-grid { grid-template-columns: 1fr; }
+            .star-rating label { font-size: 28px; }
+            .question-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient"></div>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">M</div>
+            <div class="brand">
+                <h1>MASTECH DIGITAL</h1>
+                <p>Customer Satisfaction Survey</p>
+            </div>
+        </div>
+    </header>
+    <div class="success-screen" id="successScreen">
+        <div>
+            <div class="success-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h2 class="success-title">Thank You!</h2>
+            <p class="success-message">Your feedback has been submitted successfully. We truly appreciate your time and insights.</p>
+        </div>
+    </div>
+    <div class="container survey-form" id="surveyForm">
+        <div class="info-card">
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Project</label>
+                    <span id="projectName">Your Project</span>
+                </div>
+                <div class="info-item">
+                    <label>Survey Type</label>
+                    <span id="surveyType">General Survey</span>
+                </div>
+                <div class="info-item">
+                    <label>Quarter</label>
+                    <span id="quarter">Q1-2026</span>
+                </div>
+            </div>
+        </div>
+        <form id="csatForm">
+            <div id="questionsContainer"></div>
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <span class="btn-text">Submit Feedback</span>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                </svg>
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                    <span>Submitting...</span>
+                </div>
+            </button>
+        </form>
+        <div class="footer">
+            <p>Your feedback is confidential and will help us improve our services.</p>
+        </div>
+    </div>
+    <script>
+        const surveyQuestions = {
+            'Common (Dev,Support)': [
+                { id: 'com_csatq1', question: "How would you rate your overall satisfaction with Mastech Digital's engagement?", type: 'rating' },
+                { id: 'com_csatq2', question: 'How well does our engagement align with your business objectives and priorities?', type: 'rating' },
+                { id: 'com_csatq3', question: "How would you rate the team's quality of work, timeliness in meeting commitments, and proactive risk communication?", type: 'rating' },
+                { id: 'com_csatq4', question: "How would you rate your confidence in the team's technical skills and ability to address problems efficiently and effectively?", type: 'rating' },
+                { id: 'com_csatq5', question: 'To what extent has our team proactively brought ideas around AI, automation, or emerging technologies that could add value to your business?', type: 'rating' },
+                { id: 'com_csatq6', question: "What's the one thing we should keep doing, and the one thing we should change?", type: 'text' },
+            ],
+            'CXO/CTO': [
+                { id: 'cxo_csatq1', question: 'How satisfied are you with the strategic value our team has delivered to your organization?', type: 'rating' },
+                { id: 'cxo_csatq2', question: 'How effectively does our partnership support the business goals and transformation initiatives?', type: 'rating' },
+                { id: 'cxo_csatq3', question: 'How would you rate the leadership engagement and governance provided by our team?', type: 'rating' },
+                { id: 'cxo_csatq4', question: "How confident are you in Mastech's ability to scale and evolve with your future business needs?", type: 'rating' },
+                { id: 'cxo_csatq5', question: 'How likely are you to recommend our Services to others?', type: 'rating' },
+                { id: 'cxo_csatq6', question: 'What aspects of our engagement or delivery model have most contributed to your business success?', type: 'text' },
+                { id: 'cxo_csatq7', question: "Are there any strategic areas where we could better support your organization's vision?", type: 'text' },
+                { id: 'cxo_csatq8', question: 'Would you consider Mastech a trusted strategic partner for future initiatives?', type: 'text' },
+            ],
+            'Staff Augmentation': [
+                { id: 'staff_csatq1', question: "How satisfied are you with our staff's technical skills to meet your business challenges?", type: 'rating' },
+                { id: 'staff_csatq2', question: 'How satisfied are you with the professionalism of our resources in terms of reliability, availability, responsibility?', type: 'rating' },
+                { id: 'staff_csatq3', question: 'How effectively have our resources been able to deliver their assigned tasks within the schedule?', type: 'rating' },
+                { id: 'staff_csatq4', question: 'How effective is the collaboration and communication between the Mastech resources and your team?', type: 'rating' },
+                { id: 'staff_csatq5', question: 'How would you evaluate the quality of deliverables of the resources?', type: 'rating' },
+                { id: 'staff_csatq6', question: 'Overall, how satisfied are you with the performance of our resources?', type: 'rating' },
+                { id: 'staff_csatq7', question: 'What has been the most valuable contribution of our resources?', type: 'text' },
+                { id: 'staff_csatq8', question: 'What areas need improvement in this staff augmentation engagement?', type: 'text' },
+                { id: 'staff_csatq9', question: 'Would you consider expanding our staffing service to another team or department within the company?', type: 'text' },
+            ],
+            'Dell Solutions': [
+                { id: 'dell_csatq1', question: "How confident are you in our team's ability to consistently deliver value?", type: 'rating' },
+                { id: 'dell_csatq2', question: 'How well did the project team meet the established deadlines and milestones or SLAs?', type: 'rating' },
+                { id: 'dell_csatq3', question: "How satisfied are you with our team's responsiveness and communication?", type: 'rating' },
+                { id: 'dell_csatq4', question: 'How would you evaluate the quality of our deliverables "Delivery Right at first Time"?', type: 'rating' },
+                { id: 'dell_csatq5', question: 'How would you rate the overall performance and engagement of our team?', type: 'rating' },
+                { id: 'dell_csatq6', question: "What strengths or positive aspects of our team's or individual's performance would you like to highlight?", type: 'text' },
+                { id: 'dell_csatq7', question: 'Are there any areas where our team could improve to better support your needs?', type: 'text' },
+                { id: 'dell_csatq8', question: 'How can Mastech assist you in achieving your future business vision?', type: 'text' },
+            ]
+        };
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                feedbackId: params.get('feedbackId') || 'FB' + Date.now(),
+                projectName: params.get('project') || 'Your Project',
+                surveyType: params.get('type') || 'Common (Dev,Support)',
+                quarter: params.get('quarter') || 'Q1-2026',
+                customerName: params.get('name') || '',
+                customerEmail: params.get('email') || ''
+            };
+        }
+        function initSurvey() {
+            const params = getUrlParams();
+            document.getElementById('projectName').textContent = params.projectName;
+            document.getElementById('surveyType').textContent = params.surveyType;
+            document.getElementById('quarter').textContent = params.quarter;
+            const questions = surveyQuestions[params.surveyType] || surveyQuestions['Common (Dev,Support)'];
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = questions.map((q, index) => createQuestionHTML(q, index)).join('');
+        }
+        function createQuestionHTML(question, index) {
+            const typeClass = question.type === 'rating' ? 'type-rating' : 'type-text';
+            const typeLabel = question.type === 'rating' ? '⭐ Rating' : '📝 Text Response';
+            let inputHTML;
+            if (question.type === 'rating') {
+                inputHTML = `<div class="star-rating">${[5, 4, 3, 2, 1].map(star => `<input type="radio" id="${question.id}_${star}" name="${question.id}" value="${star}"><label for="${question.id}_${star}">★</label>`).join('')}<span class="rating-value" id="${question.id}_value">Select rating</span></div>`;
+            } else {
+                inputHTML = `<textarea class="text-input" name="${question.id}" placeholder="Share your thoughts..." rows="4"></textarea>`;
+            }
+            return `<div class="question-card"><div class="question-header"><div class="question-number">${index + 1}</div><div class="question-content"><span class="question-type ${typeClass}">${typeLabel}</span><p class="question-text">${question.question}</p>${inputHTML}</div></div></div>`;
+        }
+        document.addEventListener('change', function(e) {
+            if (e.target.type === 'radio') {
+                const name = e.target.name;
+                const value = e.target.value;
+                const valueDisplay = document.getElementById(`${name}_value`);
+                if (valueDisplay) valueDisplay.textContent = `${value} / 5`;
+            }
+        });
+        document.getElementById('csatForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const params = getUrlParams();
+            const formData = new FormData(this);
+            const responses = {};
+            for (let [key, value] of formData.entries()) responses[key] = value;
+            const submissionData = {
+                feedbackId: params.feedbackId,
+                projectName: params.projectName,
+                surveyType: params.surveyType,
+                respondent: params.customerName,
+                respondentEmail: params.customerEmail,
+                clientcompany: params.projectName,
+                quarter: params.quarter,
+                receivedAt: new Date().toISOString(),
+                ...responses
+            };
+            const btnText = document.querySelector('.btn-text');
+            const btnIcon = document.querySelector('.submit-btn svg:not(.loading svg)');
+            const loading = document.getElementById('loadingIndicator');
+            btnText.style.display = 'none';
+            btnIcon.style.display = 'none';
+            loading.classList.add('active');
+            try {
+                const response = await fetch('https://mastech-csat-dashboard-102546343844.asia-south1.run.app/api/submit-survey-response', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(submissionData)
+                });
+                if (!response.ok) {
+                    throw new Error('Submission failed');
+                }
+                const result = await response.json();
+                console.log('Submission result:', result);
+                document.getElementById('surveyForm').classList.add('hidden');
+                document.getElementById('successScreen').classList.add('active');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error submitting feedback. Please try again.');
+                btnText.style.display = 'inline';
+                btnIcon.style.display = 'inline';
+                loading.classList.remove('active');
+            }
+        });
+        document.addEventListener('DOMContentLoaded', initSurvey);
+    </script>
+</body>
+</html>

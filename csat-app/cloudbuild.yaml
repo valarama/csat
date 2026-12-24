@@ -1,0 +1,28 @@
+steps:
+  # Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '--no-cache'
+      - '-t'
+      - 'gcr.io/md-d-csat/csat-app:latest'
+      - '.'
+
+  # Push the image to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/md-d-csat/csat-app:latest'
+
+  # Note: Cloud Run deployment removed due to IAM permissions
+  # Deploy manually after build using:
+  # gcloud run deploy csat-app --image gcr.io/md-d-csat/csat-app:latest --region us-central1 --project md-d-csat
+
+images:
+  - 'gcr.io/md-d-csat/csat-app:latest'
+
+options:
+  machineType: 'E2_HIGHCPU_8'
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: 1800s

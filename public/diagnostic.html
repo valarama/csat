@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CSAT Dashboard - Diagnostic</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            margin-top: 0;
+            color: #0f172a;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-family: monospace;
+        }
+        .status.good {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .status.bad {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .status.info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        button {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        button:hover {
+            background: #1a2847;
+        }
+        .debug-panel {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 CSAT Dashboard - Diagnostic Report</h1>
+
+        <h2>System Information</h2>
+        <div id="status"></div>
+
+        <h2>Actions</h2>
+        <button onclick="testApp()">Test Main Application</button>
+        <button onclick="clearCache()">Clear Browser Cache & Reload</button>
+        <button onclick="openConsole()">Open Browser Console (F12)</button>
+
+        <div class="debug-panel">
+            <h3>Debug Panel</h3>
+            <p>Open your browser's Developer Tools (Press <code>F12</code>) and check the Console tab for any error messages.</p>
+            <p><strong>Common solutions:</strong></p>
+            <ul>
+                <li>Hard refresh the page: <code>Ctrl+Shift+R</code> (Windows/Linux) or <code>Cmd+Shift+R</code> (Mac)</li>
+                <li>Clear browser cache completely</li>
+                <li>Try a different browser</li>
+                <li>Check if JavaScript is enabled</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function reportStatus() {
+            const status = document.getElementById('status');
+            let html = '';
+
+            // Check JavaScript
+            html += '<div class="status good">✓ JavaScript is enabled and working</div>';
+
+            // Check localStorage
+            try {
+                localStorage.setItem('test', 'test');
+                localStorage.removeItem('test');
+                html += '<div class="status good">✓ LocalStorage is available</div>';
+            } catch (e) {
+                html += '<div class="status bad">✗ LocalStorage is not available: ' + e.message + '</div>';
+            }
+
+            // Check window
+            html += '<div class="status info">Window object exists: ' + (typeof window !== 'undefined' ? 'yes' : 'no') + '</div>';
+
+            // Check React bundle status
+            if (window.__REACT_DEVTOOLS_GLOBAL_HOOK__) {
+                html += '<div class="status good">✓ React is loaded and running</div>';
+            } else {
+                html += '<div class="status info">ℹ Checking for React instance...</div>';
+            }
+
+            // Check CSS
+            const style = window.getComputedStyle(document.documentElement);
+            const bg = style.backgroundColor;
+            html += '<div class="status info">Root element background: ' + bg + '</div>';
+            html += '<div class="status info">Current theme class on html: ' + (document.documentElement.className || 'none') + '</div>';
+
+            status.innerHTML = html;
+        }
+
+        function testApp() {
+            window.location.href = '/';
+        }
+
+        function clearCache() {
+            if (confirm('This will clear your browser cache and reload the page. Continue?')) {
+                // Clear service workers if any
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.getRegistrations().then(registrations => {
+                        registrations.forEach(r => r.unregister());
+                    });
+                }
+                // Force reload
+                window.location.href = window.location.href.split('?')[0] + '?cache-bust=' + Date.now();
+            }
+        }
+
+        function openConsole() {
+            console.log('%c=== CSAT Dashboard Diagnostic ===', 'color: blue; font-size: 16px; font-weight: bold;');
+            console.log('If you see this message, JavaScript and console are working properly.');
+            console.log('Check above for any error messages (shown in red).');
+            alert('Console opened! Check above for any errors or messages.');
+        }
+
+        // Run report on load
+        window.addEventListener('load', reportStatus);
+        reportStatus();
+    </script>
+</body>
+</html>
